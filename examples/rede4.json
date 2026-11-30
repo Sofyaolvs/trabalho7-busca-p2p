@@ -1,0 +1,5 @@
+{
+  "num_nodes": 4, "min_neighbors": 2, "max_neighbors": 3,
+  "resources": { "n1": ["r1"], "n2": ["r2", "r3"], "n3": ["r4"], "n4": ["r5"] },
+  "edges": [["n1","n2"],["n2","n3"],["n3","n4"],["n4","n1"],["n1","n3"]]
+}
