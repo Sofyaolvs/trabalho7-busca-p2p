@@ -17,7 +17,8 @@ const USAGE = `Uso:
 
 Opções:
   --validate                          apenas valida o arquivo e mostra um resumo da rede
-  --search <no> <recurso> <ttl> <algo>  executa uma busca (pode ser repetida; caches persistem entre elas)
+  --search <no> <recurso|no> <ttl> [algo]  executa uma busca (pode ser repetida; caches persistem entre elas)
+                                      <recurso|no>: id do recurso ou nó que o possui (ex.: n9); algo padrão: flooding
   --interactive, -i                   abre um console para executar várias buscas
   --seed <n>                          semente do gerador aleatório (padrão 1)
   --walkers <k>                       nº de caminhantes nos random walks (padrão 1)
@@ -47,7 +48,11 @@ function parseArgs(argv) {
     else if (a === '--seed') o.seed = Number(need(1)[0]);
     else if (a === '--walkers') o.walkers = Number(need(1)[0]);
     else if (a === '--viz') o.viz = need(1)[0];
-    else if (a === '--search') { const [node, resource, ttl, algo] = need(4); o.searches.push({ node, resource, ttl: /^-?\d+$/.test(ttl) ? parseInt(ttl, 10) : NaN, algo }); }
+    else if (a === '--search') {
+      const [node, resource, ttl] = need(3);
+      const algo = ALGOS.includes(argv[i + 1]) ? argv[++i] : 'flooding';
+      o.searches.push({ node, resource, ttl: /^-?\d+$/.test(ttl) ? parseInt(ttl, 10) : NaN, algo });
+    }
     else if (a === '--generate') { const [type, n, out] = need(3); o.generate = { type, n: parseInt(n, 10), out }; }
     else if (a.startsWith('-')) throw new Error(`opção desconhecida: ${a}`);
     else rest.push(a);
@@ -74,6 +79,11 @@ function summary(net) {
 }
 
 function runSearch(net, spec, o, rng, runs) {
+  const resolved = net.resolveResource(spec.resource);
+  if (resolved !== spec.resource) {
+    console.log(`(${spec.resource} possui ${resolved}: buscando ${resolved})`);
+    spec = { ...spec, resource: resolved };
+  }
   if (!net.allResources().includes(spec.resource)) {
     console.error(`aviso: o recurso '${spec.resource}' não existe em nenhum nó da rede`);
   }
@@ -84,7 +94,7 @@ function runSearch(net, spec, o, rng, runs) {
 }
 
 async function repl(net, o, rng, runs) {
-  console.log('Console interativo. Comandos:\n  search <no> <recurso> <ttl> <algo>\n  cache [no]    mostra os caches\n  clear         limpa os caches\n  info          resumo da rede\n  node <no>     vizinhos e recursos de um nó\n  quit');
+  console.log('Console interativo. Comandos:\n  search <no> <recurso|no> <ttl> [algo]   ex.: search n4 n9 3\n  cache [no]    mostra os caches\n  clear         limpa os caches\n  info          resumo da rede\n  node <no>     vizinhos e recursos de um nó\n  quit');
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: 'p2p> ' });
   rl.prompt();
   for await (const line of rl) {
@@ -93,8 +103,8 @@ async function repl(net, o, rng, runs) {
       if (!cmd) { /* nada */ }
       else if (cmd === 'quit' || cmd === 'exit') break;
       else if (cmd === 'search') {
-        if (a.length !== 4) throw new Error('uso: search <no> <recurso> <ttl> <algo>');
-        runSearch(net, { node: a[0], resource: a[1], ttl: /^-?\d+$/.test(a[2]) ? parseInt(a[2], 10) : NaN, algo: a[3] }, o, rng, runs);
+        if (a.length !== 3 && a.length !== 4) throw new Error('uso: search <no> <recurso|no> <ttl> [algo]');
+        runSearch(net, { node: a[0], resource: a[1], ttl: /^-?\d+$/.test(a[2]) ? parseInt(a[2], 10) : NaN, algo: a[3] || 'flooding' }, o, rng, runs);
       } else if (cmd === 'cache') {
         const list = a[0] ? [a[0]] : net.nodes;
         for (const n of list) {

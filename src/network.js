@@ -19,6 +19,14 @@ class Network {
   hasNode(n) { return this.adj.has(n); }
 
   holders(resource) { return this.nodes.filter((n) => this.has(n, resource)); }
+  // Aceita um id de recurso ou o nome de um nó: "n9" vira um recurso que o n9 possui
+  // (de preferência um que só ele tem, para a busca ter que chegar até ele).
+  resolveResource(x) {
+    if (this.nodes.some((n) => this.has(n, x)) || !this.hasNode(x)) return x;
+    const own = [...this.resources.get(x)];
+    return own.find((r) => this.holders(r).length === 1) || own[0] || x;
+  }
+
   allResources() { return [...new Set(this.nodes.flatMap((n) => [...this.resources.get(n)]))].sort(); }
 
   cacheGet(n, resource) { return this.caches.get(n).get(resource); }

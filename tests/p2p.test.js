@@ -227,3 +227,11 @@ test('todas as topologias geradas passam na validação', () => {
     }
   }
 });
+
+test('nome de nó no lugar do recurso: usa um recurso que só aquele nó possui', () => {
+  const net = mkNet([['a', 'b'], ['b', 'c']], { a: ['x'], b: ['y'], c: ['x', 'z'] });
+  assert.strictEqual(net.resolveResource('c'), 'z'); // 'x' também está em a; 'z' só em c
+  assert.strictEqual(net.resolveResource('b'), 'y');
+  assert.strictEqual(net.resolveResource('x'), 'x'); // id de recurso continua valendo
+  assert.strictEqual(net.resolveResource('inexistente'), 'inexistente');
+});

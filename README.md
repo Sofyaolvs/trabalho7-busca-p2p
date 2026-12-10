@@ -9,6 +9,7 @@ Simulador em Node.js (≥ 18, **sem dependências**) de uma rede P2P não estrut
 node src/cli.js examples/rede12.txt --validate
 node src/cli.js examples/rede12.txt --search n1 r13 6 flooding
 node src/cli.js examples/rede12.txt --search n1 r13 6 informed_flooding --search n1 r13 6 informed_flooding
+node src/cli.js examples/rede12.txt --search n4 n9 3         # atalho: origem n4, recurso que está no n9, ttl 3, flooding
 node src/cli.js examples/rede12.txt -i                       # console interativo
 node src/cli.js examples/rede12.txt --search n1 r13 6 flooding --viz rede.html   # gráfico + animação
 node src/cli.js --generate small_world 100 minha_rede.txt    # gera uma rede (ring, grid, random, small_world, scale_free)
@@ -16,7 +17,9 @@ node src/cli.js --generate small_world 100 minha_rede.txt    # gera uma rede (ri
 
 Opções: `--seed N` (reprodutibilidade), `--walkers K` (caminhantes no random walk), `--no-stop` (não para na 1ª resposta), `--json`.
 
-Console interativo: `search <no> <recurso> <ttl> <algo>`, `cache [no]`, `clear`, `info`, `node <no>`, `quit`.
+No lugar do recurso pode-se passar o nó que o possui (ex.: `n9` → `r14`) e o algoritmo é opcional (padrão `flooding`).
+
+Console interativo: `search <no> <recurso|no> <ttl> [algo]` (ex.: `search n4 n9 3`), `cache [no]`, `clear`, `info`, `node <no>`, `quit`.
 
 ## Arquivo de configuração
 
