@@ -14,7 +14,7 @@
 </style></head><body>
 <header><strong>Rede P2P — rede12.txt</strong>
  <select id="run"></select><button id="play">▶ Reproduzir</button><button id="step">Passo ▶</button><button id="reset">⏮ Reiniciar</button>
- <label>velocidade <input id="speed" type="range" min="100" max="1500" value="600"></label>
+ <label>velocidade <input id="speed" type="range" min="100" max="1500" value="1000"></label>
  <span class="legend"><span><i class="dot" style="background:#fbbf24"></i>origem</span><span><i class="dot" style="background:#38bdf8"></i>envolvido</span><span><i class="dot" style="background:#4ade80"></i>possui o recurso</span></span>
 </header><div id="info"></div><svg id="svg"></svg>
 <script>
@@ -60,7 +60,7 @@ function render(){
 function step(){if(tick<maxTick()){tick++;render()}else stop()}
 document.getElementById('step').onclick=()=>{stop();step()};
 document.getElementById('reset').onclick=reset;
-document.getElementById('play').onclick=()=>{if(timer){stop();return}if(tick>=maxTick())tick=0;document.getElementById('play').textContent='⏸ Pausar';timer=setInterval(step,+document.getElementById('speed').value)};
+document.getElementById('play').onclick=()=>{if(timer){stop();return}if(tick>=maxTick())tick=0;document.getElementById('play').textContent='⏸ Pausar';timer=setInterval(step,1600-document.getElementById('speed').value)};
 document.getElementById('speed').oninput=()=>{if(timer){stop();document.getElementById('play').click()}};
 sel.onchange=reset;render();
 </script></body></html>
