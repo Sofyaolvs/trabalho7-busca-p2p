@@ -50,9 +50,12 @@ function render(){
  nodeEls[idx.get(r.node)].classList.add('origin');
  const upto=r.events.filter(e=>e.tick<=tick);let sent=upto.length;
  upto.forEach(e=>{[e.from,e.to].forEach(n=>{if(n!==r.node)nodeEls[idx.get(n)].classList.add('involved')})});
- r.events.filter(e=>e.tick===tick).forEach(e=>{const i=edgeKey.get(idx.get(e.from)+'-'+idx.get(e.to));edgeEls[i].classList.add(e.type==='hit'?'hit':'active')});
+ // consultas: só as do passo atual; respostas (hit): o caminho verde fica marcado até o fim
+ upto.forEach(e=>{const l=edgeEls[edgeKey.get(idx.get(e.from)+'-'+idx.get(e.to))];if(e.type==='hit'){l.classList.remove('active');l.classList.add('hit')}else if(e.tick===tick&&!l.classList.contains('hit'))l.classList.add('active')});
  D.nodes.forEach((n,i)=>{if(n.resources.includes(r.resource)&&i!==idx.get(r.node))nodeEls[i].classList.add('holder')});
- info.innerHTML='<b>'+r.label+'</b><br>passo '+tick+'/'+maxTick()+' · mensagens até agora: '+sent+(tick>=maxTick()?' · <b>FIM</b>: '+(r.found?'recurso em '+r.holder+' ('+r.source+')':'não encontrado')+' · total='+r.totalMessages+' (consultas '+r.queryMessages+' + respostas '+r.hitMessages+') · nós envolvidos='+r.nodesInvolved:'');
+ const fh=r.events.find(e=>e.type==='hit');
+ const achou=fh&&tick>=fh.tick?' · <b style="color:#4ade80">✔ recurso encontrado no passo '+fh.tick+'</b>: '+(r.source==='cache'?fh.from+' tem no cache a localização ('+r.holder+')':fh.from+' possui '+r.resource)+(tick<maxTick()?' — resposta voltando à origem':''):'';
+ info.innerHTML='<b>'+r.label+'</b><br>passo '+tick+'/'+maxTick()+' · mensagens até agora: '+sent+achou+(tick>=maxTick()?' · <b>FIM</b>: '+(r.found?'recurso em '+r.holder+' ('+r.source+')':'não encontrado')+' · total='+r.totalMessages+' (consultas '+r.queryMessages+' + respostas '+r.hitMessages+') · nós envolvidos='+r.nodesInvolved:'');
 }
 function step(){if(tick<maxTick()){tick++;render()}else stop()}
 document.getElementById('step').onclick=()=>{stop();step()};
